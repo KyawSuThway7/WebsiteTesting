@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Property Management - News & Updates</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background:
+                radial-gradient(circle at 20% 50%, rgba(120, 119, 198, 0.3), transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3), transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(120, 219, 255, 0.3), transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* Navbar */
+        nav {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .logo {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 700;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        nav a {
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+        }
+
+        nav a:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-1px);
+        }
+
+        nav a.active {
+            color: white;
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Page Header */
+        .page-header {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: white;
+        }
+
+        .page-header h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .page-header p {
+            font-size: 1.25rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+            font-weight: 300;
+        }
+
+        /* Main Section */
+        .section {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem 4rem 2rem;
+        }
+
+        /* Section Headers */
+        .section h2 {
+            color: white;
+            font-size: 2.25rem;
+            font-weight: 700;
+            margin-bottom: 2.5rem;
+            text-align: center;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        /* News Grid */
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 2.5rem;
+            margin-bottom: 4rem;
+        }
+
+        /* News Cards */
+        .news-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            position: relative;
+            padding: 2rem;
+            /* Fixed padding issue */
+        }
+
+        .news-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+
+        .news-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            background: rgba(255, 255, 255, 1);
+        }
+
+        .news-card.featured::before {
+            background: linear-gradient(90deg, #ff6b6b, #ffa726);
+        }
+
+        .news-card.admin-news::before {
+            background: linear-gradient(90deg, #4ecdc4, #44a08d);
+        }
+
+        /* News Header */
+        .news-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .news-category {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .news-card.featured .news-category {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ffa726 100%);
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        .news-card.admin-news .news-category {
+            background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+            box-shadow: 0 4px 15px rgba(78, 205, 196, 0.3);
+        }
+
+        .news-date {
+            color: #64748b;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        /* News Content */
+        .news-card h3 {
+            color: #1e293b;
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            line-height: 1.3;
+        }
+
+        .news-content {
+            margin-bottom: 1.5rem;
+        }
+
+        .news-content p {
+            color: #475569;
+            line-height: 1.7;
+            font-size: 1rem;
+        }
+
+        /* News Footer */
+        .news-footer {
+            display: flex;
+            align-items: center;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .news-author {
+            color: #64748b;
+            font-size: 0.9rem;
+            font-weight: 600;
+            position: relative;
+        }
+
+        .news-author::before {
+            content: '👤';
+            margin-right: 0.5rem;
+        }
+
+        /* Newsletter Section */
+        .newsletter-section {
+            margin-top: 5rem;
+        }
+
+        .newsletter-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 3.5rem 2.5rem;
+            /* Fixed padding */
+            border-radius: 24px;
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .newsletter-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+            transform: rotate(45deg);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% {
+                transform: translateX(-100%) translateY(-100%) rotate(45deg);
+            }
+
+            100% {
+                transform: translateX(100%) translateY(100%) rotate(45deg);
+            }
+        }
+
+        .newsletter-card h3 {
+            color: white;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .newsletter-card p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.1rem;
+            margin-bottom: 2.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Newsletter Form */
+        .newsletter-form {
+            display: flex;
+            gap: 1rem;
+            max-width: 450px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .newsletter-form input {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            /* Fixed padding */
+            border: none;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #2d3748;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .newsletter-form input:focus {
+            outline: none;
+            background: white;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .newsletter-form input::placeholder {
+            color: #94a3b8;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #38a169 0%, #2f855a 100%);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            /* Fixed padding */
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(56, 161, 105, 0.3);
+            white-space: nowrap;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(56, 161, 105, 0.4);
+            background: linear-gradient(135deg, #2f855a 0%, #276749 100%);
+        }
+
+        .btn-primary:active {
+            transform: translateY(-1px);
+        }
+
+        /* Section Divider */
+        .section-divider {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            margin: 4rem 0;
+            border-radius: 1px;
+        }
+
+        /* Footer */
+        footer {
+            background: rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(20px);
+            color: rgba(255, 255, 255, 0.8);
+            text-align: center;
+            padding: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Loading Animation */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .news-card {
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .news-card:nth-child(1) {
+            animation-delay: 0.1s;
+        }
+
+        .news-card:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .news-card:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+        .news-card:nth-child(4) {
+            animation-delay: 0.4s;
+        }
+
+        .news-card:nth-child(5) {
+            animation-delay: 0.5s;
+        }
+
+        .news-card:nth-child(6) {
+            animation-delay: 0.6s;
+        }
+
+        /* Floating Elements */
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .newsletter-card {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            nav {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1.5rem;
+            }
+
+            nav ul {
+                gap: 1rem;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .page-header {
+                padding: 3rem 1.5rem;
+            }
+
+            .page-header h1 {
+                font-size: 2.5rem;
+            }
+
+            .section {
+                padding: 0 1.5rem 3rem 1.5rem;
+            }
+
+            .news-grid {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .newsletter-form {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .newsletter-card {
+                margin: 0 1rem;
+                padding: 2.5rem 2rem;
+                /* Fixed mobile padding */
+            }
+
+            .news-card {
+                padding: 1.5rem;
+                /* Fixed mobile padding */
+            }
+        }
+
+        /* Scroll Reveal Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s ease;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Improved Focus States */
+        *:focus {
+            outline: 2px solid rgba(255, 255, 255, 0.6);
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav>
+        <h1 class="logo">🏢 Smart Property</h1>
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="news.html" class="active">News</a></li>
+            <li><a href="events.html">Events</a></li>
+            <li><a href="tenants.html">Tenants</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="contact.html">Contact</a></li>
+            <li><a href="admin.html">Admin</a></li>
+        </ul>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1>Latest News & Updates</h1>
+        <p>Stay informed about important announcements and property updates</p>
+    </div>
+
+    <!-- Main Section -->
+    <section class="section">
+        <!-- Dynamic News from Admin -->
+        <div id="dynamic-news-section" style="display: none;">
+            <h2>Recent Announcements</h2>
+            <div id="news-list" class="news-grid"></div>
+            <div class="section-divider"></div>
+        </div>
+
+        <!-- Featured News -->
+        <h2>Property News & Updates</h2>
+        <div class="news-grid">
+            <!-- Sample News Articles -->
+            <article class="news-card featured reveal">
+                <div class="news-header">
+                    <span class="news-category">Important Notice</span>
+                    <span class="news-date">August 30, 2025</span>
+                </div>
+                <h3>Maintenance Schedule Update</h3>
+                <div class="news-content">
+                    <p>Elevator maintenance will be conducted on September 5th from 9:00 AM to 2:00 PM. Alternative
+                        access will be available via the service elevator.</p>
+                </div>
+                <div class="news-footer">
+                    <span class="news-author">Property Management</span>
+                </div>
+            </article>
+
+            <article class="news-card reveal">
+                <div class="news-header">
+                    <span class="news-category">Facility Update</span>
+                    <span class="news-date">August 28, 2025</span>
+                </div>
+                <h3>New Security System Installation</h3>
+                <div class="news-content">
+                    <p>We're upgrading our security system with new cameras and access control. Installation begins next
+                        week with minimal disruption to residents.</p>
+                </div>
+                <div class="news-footer">
+                    <span class="news-author">Security Team</span>
+                </div>
+            </article>
+
+            <article class="news-card reveal">
+                <div class="news-header">
+                    <span class="news-category">Community</span>
+                    <span class="news-date">August 25, 2025</span>
+                </div>
+                <h3>Gym Equipment Upgrade Complete</h3>
+                <div class="news-content">
+                    <p>The fitness center has been fully renovated with new equipment and improved ventilation. New
+                        operating hours: 6:00 AM - 10:00 PM daily.</p>
+                </div>
+                <div class="news-footer">
+                    <span class="news-author">Facilities Team</span>
+                </div>
+            </article>
+
+            <article class="news-card reveal">
+                <div class="news-header">
+                    <span class="news-category">Policy Update</span>
+                    <span class="news-date">August 22, 2025</span>
+                </div>
+                <h3>Parking Policy Revision</h3>
+                <div class="news-content">
+                    <p>New parking guidelines take effect September 1st. Visitor parking now requires registration at
+                        the front desk. Updated permits available from management office.</p>
+                </div>
+                <div class="news-footer">
+                    <span class="news-author">Management Office</span>
+                </div>
+            </article>
+
+            <article class="news-card reveal">
+                <div class="news-header">
+                    <span class="news-category">Maintenance</span>
+                    <span class="news-date">August 20, 2025</span>
+                </div>
+                <h3>Water System Maintenance Complete</h3>
+                <div class="news-content">
+                    <p>Scheduled water system maintenance has been completed successfully. Water pressure and quality
+                        have been improved throughout the building.</p>
+                </div>
+                <div class="news-footer">
+                    <span class="news-author">Maintenance Team</span>
+                </div>
+            </article>
+
+            <article class="news-card reveal">
+                <div class="news-header">
+                    <span class="news-category">Community</span>
+                    <span class="news-date">August 18, 2025</span>
+                </div>
+                <h3>Welcome New Residents</h3>
+                <div class="news-content">
+                    <p>We welcome several new families to our community this month. Welcome packages have been
+                        distributed. Please introduce yourselves and help them feel at home.</p>
+                </div>
+                <div class="news-footer">
+                    <span class="news-author">Community Relations</span>
+                </div>
+            </article>
+        </div>
+
+        <!-- Newsletter Signup -->
+        <div class="newsletter-section">
+            <div class="newsletter-card reveal">
+                <h3>Stay Updated</h3>
+                <p>Subscribe to our newsletter for the latest property updates and important announcements.</p>
+                <div class="newsletter-form">
+                    <input type="email" placeholder="Enter your email address" id="newsletter-email">
+                    <button onclick="subscribeNewsletter()" class="btn-primary">Subscribe</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2025 Smart Property Management | All rights reserved</p>
+    </footer>
+
+    <script>
+        // Mock news data for demo
+        let news = [];
+
+        // Enhanced news rendering
+        function renderNews() {
+            const newsContainer = document.getElementById("news-list");
+            const dynamicSection = document.getElementById("dynamic-news-section");
+
+            if (news.length > 0) {
+                dynamicSection.style.display = "block";
+                newsContainer.innerHTML = news.map((item, index) => `
+                    <article class="news-card admin-news reveal" style="animation-delay: ${0.1 + index * 0.1}s;">
+                        <div class="news-header">
+                            <span class="news-category">Announcement</span>
+                            <span class="news-date">Recent</span>
+                        </div>
+                        <div class="news-content">
+                            <p>${item}</p>
+                        </div>
+                        <div class="news-footer">
+                            <span class="news-author">Admin</span>
+                        </div>
+                    </article>
+                `).join("");
+
+                // Trigger reveal animation for new items
+                setTimeout(() => {
+                    const newCards = newsContainer.querySelectorAll('.reveal');
+                    newCards.forEach(card => card.classList.add('active'));
+                }, 100);
+            } else {
+                dynamicSection.style.display = "none";
+            }
+        }
+
+        // Newsletter subscription function
+        function subscribeNewsletter() {
+            const email = document.getElementById("newsletter-email");
+            if (email.value && email.value.includes("@")) {
+                // Create success animation
+                const button = email.nextElementSibling;
+                const originalText = button.textContent;
+                button.textContent = "✓ Subscribed!";
+                button.style.background = "linear-gradient(135deg, #38a169 0%, #2f855a 100%)";
+
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.style.background = "";
+                    email.value = "";
+                }, 2000);
+            } else {
+                // Shake animation for invalid email
+                const input = email;
+                input.style.animation = "shake 0.5s ease-in-out";
+                input.style.borderColor = "#ef4444";
+
+                setTimeout(() => {
+                    input.style.animation = "";
+                    input.style.borderColor = "";
+                }, 500);
+            }
+        }
+
+        // Shake animation for invalid input
+        const shakeKeyframes = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                25% { transform: translateX(-5px); }
+                75% { transform: translateX(5px); }
+            }
+        `;
+        const style = document.createElement('style');
+        style.textContent = shakeKeyframes;
+        document.head.appendChild(style);
+
+        // Scroll reveal animation
+        function revealOnScroll() {
+            const reveals = document.querySelectorAll('.reveal');
+
+            reveals.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const elementVisible = 150;
+
+                if (elementTop < window.innerHeight - elementVisible) {
+                    element.classList.add('active');
+                }
+            });
+        }
+
+        // Parallax effect for background
+        function parallaxScroll() {
+            const scrolled = window.pageYOffset;
+            const parallax = document.querySelector('body::before');
+            const speed = scrolled * 0.5;
+        }
+
+        // Initialize page
+        renderNews();
+
+        // Add event listeners
+        window.addEventListener('scroll', revealOnScroll);
+        window.addEventListener('scroll', parallaxScroll);
+        window.addEventListener('storage', renderNews);
+
+        // Trigger initial reveal
+        setTimeout(revealOnScroll, 100);
+
+        // Add smooth scrolling
+        document.documentElement.style.scrollBehavior = 'smooth';
+
+        // Enhanced keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && e.target.tagName === 'INPUT') {
+                e.target.nextElementSibling?.click();
+            }
+        });
+
+        // Add typing indicator to email input
+        const emailInput = document.getElementById('newsletter-email');
+        emailInput.addEventListener('input', function () {
+            if (this.value.includes('@') && this.value.includes('.')) {
+                this.style.borderLeft = '4px solid #38a169';
+            } else {
+                this.style.borderLeft = '';
+            }
+        });
+    </script>
+</body>
+
+</html>
